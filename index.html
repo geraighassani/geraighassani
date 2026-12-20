@@ -379,8 +379,15 @@ ${p=='custom'?`<div class="grid"><div><div class="mu">Dari</div><input type="dat
 ${p=='custom'?`<div class="mu" style="margin-top:6px">${R.l}</div>`:''}</div>
 <div class="card"><h3>Penjualan kasir</h3><div class="stat">${st('Penjualan',fmt(td.reduce((a,s)=>a+s.total,0)))}${st('Keuntungan',fmt(td.reduce((a,s)=>a+s.profit,0)))}${st('Transaksi',td.length)}${st('Tunai masuk',fmt(sm('tunai')))}${st('QRIS masuk',fmt(sm('qris')))}${st('Non tunai masuk',fmt(sm('nontunai')))}</div></div>
 <div class="card"><h3>Penjualan digital</h3><div class="stat">${st('Penjualan',fmt(dg.reduce((a,s)=>a+s.h,0)))}${st('Keuntungan',fmt(dg.reduce((a,s)=>a+s.h-s.m,0)))}${st('Transaksi',dg.length)}</div></div>
-<div class="card"><h3>Transaksi kasir (${td.length})</h3>${td.slice(0,30).map(s=>`<div class="row"><div>${new Date(s.t).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}<div class="mu">${s.items.map(i=>esc(i.n)+' ×'+i.q).join(', ')}</div><div class="mu">${esc(mLabel(s))}</div></div><div class="q"><b>${fmt(s.total)}</b><button class="g" onclick="openK(${s.t})">Struk</button></div></div>`).join('')||'<div class="mu">Belum ada transaksi pada periode ini</div>'}${td.length>30?'<div class="mu">Menampilkan 30 transaksi terbaru dari '+td.length+'</div>':''}</div><div class="card"><h3>Transaksi digital (${dg.length})</h3>${dg.slice(0,30).map(x=>`<div class="row"><div>${new Date(x.t).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}<div class="mu">${esc(x.n)} · ${esc(x.tj)}</div><div class="mu">${esc(mLabel(x))}${x.a?' · '+esc(x.a):''}</div></div><div class="q"><b>${fmt(x.h)}</b><button class="g" onclick="openD(${x.id})">Struk</button></div></div>`).join('')||'<div class="mu">Belum ada transaksi digital pada periode ini</div>'}${dg.length>30?'<div class="mu">Menampilkan 30 transaksi terbaru dari '+dg.length+'</div>':''}</div>`}
+<div class="card"><h3>Transaksi kasir (${td.length})</h3>${td.slice(0,30).map(s=>`<div class="row"><div>${new Date(s.t).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}<div class="mu">${s.items.map(i=>esc(i.n)+' ×'+i.q).join(', ')}</div><div class="mu">${esc(mLabel(s))}</div></div><div class="q"><b>${fmt(s.total)}</b><button class="g" onclick="openK(${s.t})">Struk</button><button class="d" onclick="delK(${s.t})">Hapus</button></div></div>`).join('')||'<div class="mu">Belum ada transaksi pada periode ini</div>'}${td.length>30?'<div class="mu">Menampilkan 30 transaksi terbaru dari '+td.length+'</div>':''}</div><div class="card"><h3>Transaksi digital (${dg.length})</h3>${dg.slice(0,30).map(x=>`<div class="row"><div>${new Date(x.t).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}<div class="mu">${esc(x.n)} · ${esc(x.tj)}</div><div class="mu">${esc(mLabel(x))}${x.a?' · '+esc(x.a):''}</div></div><div class="q"><b>${fmt(x.h)}</b><button class="g" onclick="openD(${x.id})">Struk</button><button class="d" onclick="delD(${x.id})">Hapus</button></div></div>`).join('')||'<div class="mu">Belum ada transaksi digital pada periode ini</div>'}${dg.length>30?'<div class="mu">Menampilkan 30 transaksi terbaru dari '+dg.length+'</div>':''}</div>`}
 
+function delK(t){const s=S.sales.find(x=>x.t==t);if(!s)return;if(!confirm('Hapus transaksi kasir ini dari laporan?\n\nStok barang dan kasbon dikembalikan seperti sebelum transaksi.'))return;
+s.items.forEach(i=>{const p=S.products.find(x=>x.n==i.n);if(p)p.s+=i.q});
+if(s.method=='kasbon'){const c=S.customers.find(x=>x.n==s.cust);if(c)c.d=Math.max(0,c.d-s.total)}
+S.sales=S.sales.filter(x=>x.t!=t);if(ui.sr==t)ui.sr=null;save();render();toast('Transaksi dihapus dari laporan')}
+function delD(id){const r=S.dsales.find(x=>x.id==id);if(!r)return;if(!confirm('Hapus transaksi digital ini dari laporan?'+(r.method=='kasbon'?'\n\nKasbon pelanggan dikembalikan.':'')))return;
+if(r.method=='kasbon'){const c=S.customers.find(x=>x.n==r.cust);if(c)c.d=Math.max(0,c.d-r.h)}
+S.dsales=S.dsales.filter(x=>x.id!=id);if(ui.dr==id)ui.dr=null;save();render();toast('Transaksi dihapus dari laporan')}
 function openK(t){ui.sr=t;ui.dr=null;render();scrollTo(0,0)}
 function openD(id){ui.dr=id;ui.sr=null;render();scrollTo(0,0)}
 function dskCard(){const r=ui.dr&&S.dsales.find(x=>x.id==ui.dr);if(!r)return'';return `<div class="card"><h3>Struk digital</h3><img class="slogo" src="${LOGO}" alt=""><pre class="struk">${esc(strukText(r))}</pre><div class="grid"><button onclick="shareS(${r.id})">Bagikan</button><button class="g" onclick="ui.dr=null;render()">Tutup</button></div></div>`}
@@ -470,7 +477,8 @@ try{const r=await fetch(syUrl('/.json'),{method:'PATCH',body:JSON.stringify(body
 catch(e){syStat('wait');SYbusy=false;clearTimeout(SYt);SYt=setTimeout(syFlush,10000);return}
 SYbusy=false;if(syDiff())syFlush()}
 function sySched(){if(!SYon())return;clearTimeout(SYt0);SYt0=setTimeout(syFlush,400)}
-function syApply(R){const B=SY||{products:{},customers:{},sales:{},dsales:{},q:'',t:'',on:0},N={products:{},customers:{},sales:{},dsales:{},q:djb(R.qris||''),t:djb(cj(R.th||null)),on:1};
+const sgn=()=>djb(cj([S.products,S.customers,S.sales,S.dsales,S.qris||0,S.th||0]));
+function syApply(R){const sg0=sgn();const B=SY||{products:{},customers:{},sales:{},dsales:{},q:'',t:'',on:0},N={products:{},customers:{},sales:{},dsales:{},q:djb(R.qris||''),t:djb(cj(R.th||null)),on:1};
 const rn=['products','customers','sales','dsales'].reduce((a,c)=>a+Object.keys(R[c]||{}).length,0),has=S.sales.length||S.dsales.length||S.customers.length;
 if(!B.on&&rn&&has&&!confirm('Di server sudah ada data. Pakai data server dan ganti data di HP ini?\n\nBatal = sinkron tidak diaktifkan.')){syOff(false);return}
 const adopt=!B.on&&rn>0,qp=!adopt&&djb(S.qris||'')!=B.q,tp=!adopt&&djb(cj(S.th||null))!=B.t;
@@ -483,8 +491,8 @@ for(const k in r)N[c][k]=imm?1:JSON.parse(JSON.stringify(r[k]));
 out.sort(c=='sales'||c=='dsales'?(x,y)=>y.t-x.t:(x,y)=>x.id-y.id);S[c]=out}
 if(!qp){if(R.qris)S.qris=R.qris;else delete S.qris}
 if(!tp){if(R.th)S.th=R.th;else delete S.th}
-SY=N;syStore();lsSave();syStat('ok');syRender();syFlush()}
-let SYr=false;function syRender(){const a=document.activeElement;if(a&&/INPUT|SELECT|TEXTAREA/.test(a.tagName)){SYr=true;return}SYr=false;render()}
+SY=N;syStore();lsSave();syStat('ok');if(sgn()!=sg0)syRender();syFlush()}
+let SYr=false;function syRender(){const a=document.activeElement;if(a&&/INPUT|SELECT|TEXTAREA/.test(a.tagName)){SYr=true;return}SYr=false;const v={};document.querySelectorAll('#m input[id],#m select[id]').forEach(e=>{if(e.type!='file')v[e.id]=e.value});render();for(const id in v){const e=$(id);if(e&&e.value!==v[id])e.value=v[id]}kpv();dpv()}
 setInterval(()=>{if(SYr)syRender()},1500);
 function sp(T,ks,v){let o=T;for(let i=0;i<ks.length-1;i++){if(o[ks[i]]==null||typeof o[ks[i]]!='object')o[ks[i]]={};o=o[ks[i]]}const l=ks[ks.length-1];if(v===null)delete o[l];else o[l]=v}
 function syClose(){if(SYes){SYes.close();SYes=null}}
@@ -523,7 +531,7 @@ function bkPersist(){try{if(navigator.storage&&navigator.storage.persisted)navig
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();IP=e;uiRef()});
 window.addEventListener('appinstalled',()=>{IP=null;toast('Aplikasi terpasang');bkPersist();uiRef()});
 window.addEventListener('online',()=>{ofUp();uiRef()});window.addEventListener('offline',()=>{ofUp();uiRef()});
-var _lv=lapView;lapView=function(){return _lv()+ofCard()+syncCard()};
+var _lv=lapView;lapView=function(){return _lv()+syncCard()};
 var _tab=tab;tab=function(x){_tab(x)};
 render();
 bkPersist();ofUp();delete S.bk;syLoad();syConnect();window.addEventListener('online',()=>{ofUp();if(SYon()&&SYst!='ok')syConnect();syFlush()});
