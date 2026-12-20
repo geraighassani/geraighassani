@@ -82,6 +82,12 @@ nav button.on .pi{background:var(--sc);color:var(--onsc)}
 nav .pi{width:52px}nav button{min-width:0}
 .tkr{display:flex;flex-wrap:nowrap;gap:7px;width:calc(100% + 12px);margin:6px -6px}.tkg{display:flex;gap:2px;flex:1 1 0;min-width:0}.tkc{flex:1 1 0;width:0;min-width:0;height:38px;padding:0;margin:0;text-align:center;font-size:14px;font-weight:600;border-radius:6px;border-width:1px}
 #dtkb{position:relative;margin:6px 0}.tkm{font:600 18px/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:1px;text-align:center;padding:14px 6px;border:1px solid var(--ol);border-radius:14px;white-space:nowrap;overflow:hidden}.tkm i{font-style:normal;color:var(--mu);opacity:.5}.tkm u{text-decoration:none;border-bottom:2px solid var(--ac)}.tkm u i{opacity:1;color:var(--ac)}.tkh{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;padding:0;border:0;font-size:16px}#dtkb:focus-within .tkm{box-shadow:0 0 0 1px var(--ac)}
+.q{flex-wrap:wrap;justify-content:flex-end}
+body.edm{--bg:#fdf0d5;--card:#fffaf0;--bd:#e3b45c}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) body.edm{--bg:#2b2112;--card:#3a2c17;--bd:#8a6a2e}}
+:root[data-theme="dark"] body.edm{--bg:#2b2112;--card:#3a2c17;--bd:#8a6a2e}
+body.edm header{background:#e3a02b;color:#2b1a00;border-radius:0 0 24px 24px;margin-bottom:6px}
+body.edm header .g{background:rgba(255,255,255,.55);color:#2b1a00}
 </style></head><body>
 <div id="lg" style="position:fixed;inset:0;z-index:100;background:var(--bg);overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px"><img id="lgl" class="slogo" alt=""><div style="font-size:22px;font-weight:500;margin-bottom:6px;text-align:center">Gerai Ghassani Pekanbaru</div><div class="mu" style="margin-bottom:14px">Masuk untuk menggunakan aplikasi</div><div id="lgb" style="width:100%;max-width:360px"></div></div>
 <header class="hd"><img id="hl" alt="Logo"><span>Gerai Ghassani Pekanbaru</span><span id="syb" style="display:none;margin-left:8px;font-size:12px;font-weight:500;padding:4px 10px;border-radius:999px"></span><span id="ofb" style="display:none;margin-left:8px;font-size:12px;font-weight:500;padding:4px 10px;border-radius:999px;background:var(--wr);color:var(--bg)">Offline</span><button class="g" style="margin-left:auto;padding:8px 16px;font-size:14px" onclick="lgOut()">Keluar</button></header>
@@ -157,7 +163,7 @@ function tab(x){ui.tab=x;ui.del=null;ui.sr=null;ui.dr=null;render()}
 function cartItems(){return Object.keys(ui.cart).map(id=>{const p=S.products.find(x=>x.id==id);return p?{p,q:ui.cart[id]}:null}).filter(Boolean)}
 function lineTotal(p,q){if(p.bq>1&&p.bp>0&&q>=p.bq){const b=Math.floor(q/p.bq)*p.bp+(q%p.bq)*p.p;return Math.min(b,p.p*q)}return p.p*q}
 function promo(p,q){return p.bq>1&&p.bp>0?' · '+p.bq+' = '+fmt(p.bp)+(q>=p.bq?' ✓':''):''}
-function strukText(r){const L='--------------------------------';const d=new Date(r.t).toLocaleString('id-ID',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});return ['GERAI GHASSANI PEKANBARU','STRUK TRANSAKSI DIGITAL',L,'No     : D-'+String(r.id).slice(-6),'Tanggal: '+d,L,'Produk : '+r.n,'Tujuan : '+r.tj,'Harga  : '+fmt(r.h),'Bayar  : '+mLabel(r),L,'Terima kasih'].join('\n')}
+function strukText(r){const L='--------------------------------';const d=new Date(r.t).toLocaleString('id-ID',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});return ['GERAI GHASSANI PEKANBARU','STRUK TRANSAKSI DIGITAL',L,'No     : D-'+String(r.id).slice(-6),'Tanggal: '+d,L,'Produk : '+r.n,'Tujuan : '+r.tj,'Harga  : '+fmt(r.h),'Bayar  : '+mLabel(r)].concat(r.method=='tunai'&&r.paid!=null?['Diterima: '+fmt(r.paid),'Kembali: '+fmt(r.kb)]:[],[L,'Terima kasih']).join('\n')}
 async function shareS(id){const r=S.dsales.find(x=>x.id==id),tx=strukText(r);try{if(navigator.share){await navigator.share({text:tx});return}}catch(e){if(e&&e.name=='AbortError')return}try{await navigator.clipboard.writeText(tx);toast('Struk disalin, tempel ke WhatsApp')}catch(e){toast('Gagal membagikan, salin dari layar')}}
 function dpay(m){ui.dm=m;$('bt1').className=m=='tunai'?'':'g';$('bt2').className=m=='kasbon'?'':'g';$('dcs').style.display=m=='kasbon'?'block':'none'}
 function dsave(){const n=$('dn').value.trim(),t=$('dt').value.trim(),h=num($('dh').value),m=num($('dm').value),dm=ui.dm||'tunai';
@@ -226,12 +232,12 @@ function pick(id,i){$(id).value=SG[id][i];hideSg(id);if(id=='pn')autoCat();
 if(id=='dn'){const l=S.dsales.find(x=>x.n==$('dn').value);if(l){$('dh').value=l.nm||l.h;$('dm').value=l.m;if(l.a&&!$('da').value)$('da').value=l.a}dcalc()}
 $(id=='dn'?'dt':id=='da'?'drf':'pp').focus()}
 function strukText(r){const L='--------------------------------',nm=r.nm||r.h,f=r.f||0;const d=new Date(r.t).toLocaleString('id-ID',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
-return ['GERAI GHASSANI PEKANBARU','STRUK TRANSAKSI DIGITAL',L,'No     : D-'+String(r.id).slice(-6),'Tanggal: '+d,L,'Produk : '+r.n,'Tujuan : '+r.tj].concat(r.a?['Via    : '+r.a]:[],r.rf?['No Ref : '+r.rf]:[],r.tk?['Token  : '+fmtTk(r.tk)]:[],[L,'Nominal: '+fmt(nm),'Admin  : '+fmt(f),'TOTAL  : '+fmt(r.h),'Bayar  : '+mLabel(r),L,'Terima kasih']).join('\n')}
+return ['GERAI GHASSANI PEKANBARU','STRUK TRANSAKSI DIGITAL',L,'No     : D-'+String(r.id).slice(-6),'Tanggal: '+d,L,'Produk : '+r.n,'Tujuan : '+r.tj].concat(r.a?['Via    : '+r.a]:[],r.rf?['No Ref : '+r.rf]:[],r.tk?['Token  : '+fmtTk(r.tk)]:[],[L,'Nominal: '+fmt(nm),'Admin  : '+fmt(f),'TOTAL  : '+fmt(r.h),'Bayar  : '+mLabel(r)],r.method=='tunai'&&r.paid!=null?['Diterima: '+fmt(r.paid),'Kembali: '+fmt(r.kb)]:[],[L,'Terima kasih']).join('\n')}
 function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
 function strukJpg(r){const K=1.5,W=720,nm=r.nm||r.h,f=r.f||0,F='system-ui,-apple-system,Segoe UI,Roboto,sans-serif';
 const d=new Date(r.t).toLocaleString('id-ID',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
 const r1=[['Tanggal',d],['No. Transaksi',DRAFT?'(pratinjau)':'D-'+String(r.id).slice(-6)],['Produk',r.n],['Tujuan',r.tj]];if(r.a)r1.push(['Via',r.a]);if(r.rf)r1.push(['No. Referensi',r.rf]);if(r.tk)r1.push(['Token',fmtTk(r.tk)]);
-const r2=[['Nominal',fmt(nm)],['Biaya admin',fmt(f)],['Pembayaran',mLabel(r)]];
+const r2=[['Nominal',fmt(nm)],['Biaya admin',fmt(f)],['Pembayaran',mLabel(r)]];if(r.method=='tunai'&&r.paid!=null)r2.push(['Diterima',fmt(r.paid)],['Kembalian',fmt(r.kb)]);
 const d2=545+(r1.length-1)*50+35,l2=d2+45+(r2.length-1)*50,d3=l2+35,bot=d3+115,H=bot+60;
 const c=document.createElement('canvas');c.width=W*K;c.height=H*K;const g=c.getContext('2d');g.scale(K,K);
 let bg=g.createLinearGradient(0,0,W,H);bg.addColorStop(0,'#f3e8ff');bg.addColorStop(1,'#ffe4ec');g.fillStyle=bg;g.fillRect(0,0,W,H);
@@ -274,8 +280,7 @@ ${tkBoxes()}
 <input id="drf" placeholder="No. referensi / ID transaksi di aplikasi mitra">
 <div class="grid"><input id="dh" inputmode="numeric" placeholder="Nominal / harga" oninput="dcalc()"><input id="dm" inputmode="numeric" placeholder="Harga modal"></div>
 <div class="mu" id="dtot" style="margin:4px 2px"></div>
-<div class="grid"><button id="bt1" class="${dm=='tunai'?'':'g'}" onclick="dpay('tunai')">Tunai</button><button id="bt2" class="${dm=='kasbon'?'':'g'}" onclick="dpay('kasbon')">Kasbon</button></div>
-<div id="dcs" style="display:${dm=='kasbon'?'block':'none'}"><select onchange="ui.dc=this.value;dpv()"><option value="">Pilih pelanggan</option>${S.customers.map(c=>`<option value="${c.id}" ${ui.dc==c.id?'selected':''}>${esc(c.n)}</option>`).join('')}</select></div>
+<div id="dpm">${dpayUI()}</div>
 <button class="g w" onclick="hitungD()">Hitung</button></div>${dpvCard()}
 <div class="card"><h3>Hari ini</h3><div class="stat"><div><div class="mu">Penjualan</div><b>${fmt(td.reduce((a,x)=>a+x.h,0))}</b></div><div><div class="mu">Keuntungan</div><b>${fmt(td.reduce((a,x)=>a+x.h-x.m,0))}</b></div></div></div>`}
 var PM=[['tunai','Tunai'],['qris','QRIS'],['nontunai','Non Tunai'],['kasbon','Kasbon']],EW=['ShopeePay','DANA','GoPay','OVO','LinkAja','Transfer Bank','Kartu Debit'];
@@ -344,7 +349,7 @@ let h='<div class="grid">'+PM.map(x=>`<button class="${m==x[0]?'':'g'}" onclick=
 if(m=='qris')return h+`<div style="text-align:center;margin:8px 0">${S.qris?`<img src="${S.qris}" alt="QRIS" style="max-width:100%;max-height:340px;border-radius:16px;background:#fff"><div class="mu">Minta pelanggan scan, total <b id="dqn"></b></div><div class="grid" style="margin-top:8px"><button class="g" onclick="$('qf').click()">Ganti gambar</button><button class="d" onclick="delQ()">Hapus</button></div>`:`<div class="mu">Belum ada gambar QRIS toko. Unggah foto atau screenshot QRIS toko agar bisa ditampilkan ke pelanggan.</div><button class="w" onclick="$('qf').click()">Unggah QRIS toko</button>`}<input id="qf" type="file" accept="image/*" style="display:none" onchange="upQ(this)"></div>`;
 if(m=='nontunai')return h+`<div class="chips">${EW.map((x,i)=>`<button class="${ui.dnt==x?'':'g'}" onclick="setDnt(${i})">${x}</button>`).join('')}</div><div class="mu">Pastikan pembayaran sudah masuk di aplikasi sebelum menyimpan.</div>`;
 if(m=='kasbon')return h+`<select onchange="ui.dc=this.value;dpv()"><option value="">Pilih pelanggan</option>${S.customers.map(c=>`<option value="${c.id}" ${ui.dc==c.id?'selected':''}>${esc(c.n)}</option>`).join('')}</select>${S.customers.length?'':'<div class="mu">Tambah pelanggan dulu di tab Kasbon</div>'}`;
-return h}
+return h+`<input id="du" inputmode="numeric" placeholder="Uang diterima (opsional)" oninput="dkem()"><div id="dkem"></div>`}
 function dpay(m){ui.dm=m;const e=$('dpm');if(e)e.innerHTML=dpayUI();dcalc();dpv()}
 function dcalc(){const e=$('dtot'),q=$('dqn');if(!e)return;const tk=$('dtkb');if(tk)tk.style.display=isTok($('dn').value)?'block':'none';tkw();const n=$('dn').value,h=num($('dh').value);if(!n||!h){e.innerHTML='';if(q)q.textContent='';return}const f=feeOf(n,h);e.innerHTML='Biaya admin '+fmt(f)+' &middot; Total <b>'+fmt(h+f)+'</b>';if(q)q.textContent=fmt(h+f)}
 
@@ -379,7 +384,7 @@ ${p=='custom'?`<div class="grid"><div><div class="mu">Dari</div><input type="dat
 ${p=='custom'?`<div class="mu" style="margin-top:6px">${R.l}</div>`:''}</div>
 <div class="card"><h3>Penjualan kasir</h3><div class="stat">${st('Penjualan',fmt(td.reduce((a,s)=>a+s.total,0)))}${st('Keuntungan',fmt(td.reduce((a,s)=>a+s.profit,0)))}${st('Transaksi',td.length)}${st('Tunai masuk',fmt(sm('tunai')))}${st('QRIS masuk',fmt(sm('qris')))}${st('Non tunai masuk',fmt(sm('nontunai')))}</div></div>
 <div class="card"><h3>Penjualan digital</h3><div class="stat">${st('Penjualan',fmt(dg.reduce((a,s)=>a+s.h,0)))}${st('Keuntungan',fmt(dg.reduce((a,s)=>a+s.h-s.m,0)))}${st('Transaksi',dg.length)}</div></div>
-<div class="card"><h3>Transaksi kasir (${td.length})</h3>${td.slice(0,30).map(s=>`<div class="row"><div>${new Date(s.t).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}<div class="mu">${s.items.map(i=>esc(i.n)+' ×'+i.q).join(', ')}</div><div class="mu">${s.open?'<b class="warn">Belum selesai</b> · ':''}${esc(mLabel(s))}</div></div><div class="q"><b>${fmt(s.total)}</b><button class="g" onclick="openK(${s.t})">Struk</button><button class="d" onclick="delK(${s.t})">Hapus</button></div></div>`).join('')||'<div class="mu">Belum ada transaksi pada periode ini</div>'}${td.length>30?'<div class="mu">Menampilkan 30 transaksi terbaru dari '+td.length+'</div>':''}</div><div class="card"><h3>Transaksi digital (${dg.length})</h3>${dg.slice(0,30).map(x=>`<div class="row"><div>${new Date(x.t).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}<div class="mu">${esc(x.n)} · ${esc(x.tj)}</div><div class="mu">${x.open?'<b class="warn">Belum selesai</b> · ':''}${esc(mLabel(x))}${x.a?' · '+esc(x.a):''}</div></div><div class="q"><b>${fmt(x.h)}</b><button class="g" onclick="openD(${x.id})">Struk</button><button class="d" onclick="delD(${x.id})">Hapus</button></div></div>`).join('')||'<div class="mu">Belum ada transaksi digital pada periode ini</div>'}${dg.length>30?'<div class="mu">Menampilkan 30 transaksi terbaru dari '+dg.length+'</div>':''}</div>`}
+<div class="card"><h3>Transaksi kasir (${td.length})</h3>${td.slice(0,30).map(s=>`<div class="row"><div>${new Date(s.t).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}<div class="mu">${s.items.map(i=>esc(i.n)+' ×'+i.q).join(', ')}</div><div class="mu">${s.open?'<b class="warn">Belum selesai</b> · ':''}${esc(mLabel(s))}${s.ed?' · <b class="warn">Diedit</b>':''}</div></div><div class="q"><b>${fmt(s.total)}</b><button class="g" onclick="openK(${s.t})">Struk</button><button class="g" onclick="editK(${s.t})">Edit</button><button class="d" onclick="delK(${s.t})">Hapus</button></div></div>`).join('')||'<div class="mu">Belum ada transaksi pada periode ini</div>'}${td.length>30?'<div class="mu">Menampilkan 30 transaksi terbaru dari '+td.length+'</div>':''}</div><div class="card"><h3>Transaksi digital (${dg.length})</h3>${dg.slice(0,30).map(x=>`<div class="row"><div>${new Date(x.t).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}<div class="mu">${esc(x.n)} · ${esc(x.tj)}</div><div class="mu">${x.open?'<b class="warn">Belum selesai</b> · ':''}${esc(mLabel(x))}${x.a?' · '+esc(x.a):''}${x.method=='tunai'&&x.paid!=null?' · Diterima '+fmt(x.paid)+', kembali '+fmt(x.kb):''}${x.ed?' · <b class="warn">Diedit</b>':''}</div></div><div class="q"><b>${fmt(x.h)}</b><button class="g" onclick="openD(${x.id})">Struk</button><button class="g" onclick="editD(${x.id})">Edit</button><button class="d" onclick="delD(${x.id})">Hapus</button></div></div>`).join('')||'<div class="mu">Belum ada transaksi digital pada periode ini</div>'}${dg.length>30?'<div class="mu">Menampilkan 30 transaksi terbaru dari '+dg.length+'</div>':''}</div>`}
 
 function delK(t){const s=S.sales.find(x=>x.t==t);if(!s)return;if(!confirm('Hapus transaksi kasir ini dari laporan?\n\nStok barang dan kasbon dikembalikan seperti sebelum transaksi.'))return;
 if(!s.open)s.items.forEach(i=>{const p=S.products.find(x=>x.n==i.n);if(p)p.s+=i.q});
@@ -545,8 +550,8 @@ function kSync(){const i=ui.edK?S.sales.findIndex(x=>x.t==ui.edK):-1;if(ui.edK&&
 if(!cartItems().length){if(i>=0){S.sales.splice(i,1);save()}ui.edK=null;return}
 const n=kSale(i>=0?S.sales[i].t:Date.now());if(i>=0){if(cj(S.sales[i])==cj(n))return;S.sales[i]=n}else S.sales.unshift(n);ui.edK=n.t;save()}
 function kFinish(){kSync();const s=S.sales.find(x=>x.t==ui.edK);if(!s)return false;const m=ui.method,it=cartItems();
-it.forEach(i=>{if(!isV(i.p))i.p.s-=i.q});const c=m=='kasbon'?S.customers.find(x=>x.id==ui.cust):null;if(c)c.d+=s.total;
-delete s.open;ui.edK=null;ui.cart={};ui.paid='';ui.rf='';ui.nt='';save();render();
+it.forEach(i=>{const rp=S.products.find(x=>x.id==i.p.id);if(rp&&!isV(rp))rp.s-=i.q});const c=m=='kasbon'?S.customers.find(x=>x.id==ui.cust):null;if(c)c.d+=s.total;
+delete s.open;ui.edK=null;ui.eoK=null;ui.cp=null;ui.cart={};ui.paid='';ui.rf='';ui.nt='';save();render();
 toast(m=='tunai'?'Selesai. Kembalian '+fmt(s.paid-s.total):m=='kasbon'?'Dicatat sebagai kasbon':'Pembayaran '+(s.pm||'')+' dicatat');return true}
 function dCheck(){const v=id=>$(id)?$(id).value.trim():'',n=v('dn'),dm=ui.dm||'tunai';
 if(!n){toast('Isi nama produk digital');return false}if(!v('dt')){toast('Isi nomor tujuan');return false}if(!v('da')){toast('Isi aplikasi mitra yang dipakai');return false}if(!num(v('dh'))){toast('Isi harga jual');return false}
@@ -557,7 +562,7 @@ const r=dpvObj();if(r.n=='-'||!r.nm)return;r.id=r.t=i>=0?S.dsales[i].id:Date.now
 if(i>=0){if(cj(S.dsales[i])==cj(r))return;S.dsales[i]=r}else S.dsales.unshift(r);ui.edD=r.id;save()}
 function dFinish(){dSync();const r=S.dsales.find(x=>x.id==ui.edD);if(!r)return false;
 if(r.method=='kasbon'){const c=S.customers.find(x=>x.id==ui.dc);if(c)c.d+=r.h}
-delete r.open;ui.edD=null;save();render();toast('Transaksi digital berhasil dicatat');return true}
+delete r.open;ui.edD=null;ui.eoD=null;save();render();toast('Transaksi digital berhasil dicatat');return true}
 function dsave(){if(dCheck())dFinish()}
 function hitung(){if(!cartItems().length){toast('Keranjang kosong');return}const tot=total(),k=num(ui.paid)-tot;kSync();
 toast((ui.method=='tunai'&&ui.paid?(k>=0?'Total '+fmt(tot)+'. Kembalian '+fmt(k):'Uang kurang '+fmt(-k)):'Total '+fmt(tot))+' · tercatat di laporan');kpv();const e=$('kpvc');if(e)e.scrollIntoView({behavior:'smooth',block:'center'})}
@@ -575,6 +580,36 @@ function kpvCard(){if(!cartItems().length)return'';return `<div class="card" id=
 function dpvCard(){return `<div class="card" id="dpvc"><h3>Struk (belum selesai)</h3><pre class="struk" id="dpv">${esc(dpvText())}</pre><button class="w" onclick="shareDraft('d')">Bagikan struk &amp; selesai</button><div class="mu" style="margin-top:6px">Hitung langsung mencatat transaksi di Laporan (Belum selesai). Transaksi selesai otomatis setelah struk terkirim. Jika struk ditutup (X), transaksi masih bisa diubah dan Laporan ikut berubah.</div></div>`}
 var _rd=render;render=function(){if(ui.edK&&ui.tab=='kasir')kSync();if(ui.edD&&ui.tab=='digital')dSync();_rd()};
 ['input','change'].forEach(ev=>document.addEventListener(ev,()=>setTimeout(()=>{if(ui.edK&&ui.tab=='kasir')kSync();if(ui.edD&&ui.tab=='digital')dSync()},0)));
+/* ===== Edit transaksi dari Laporan + uang diterima digital ===== */
+function lineTotal(p,q){if(p.lt!=null&&q==p.lq)return p.lt;if(p.bq>1&&p.bp>0&&q>=p.bq){const b=Math.floor(q/p.bq)*p.bp+(q%p.bq)*p.p;return Math.min(b,p.p*q)}return p.p*q}
+function cartItems(){return Object.keys(ui.cart).map(id=>{const p=S.products.find(x=>x.id==id);if(!p)return null;const o=ui.cp&&ui.cp[id];return{p:o?Object.assign({},p,{p:o.p,m:o.m,lt:o.lt,lq:o.lq}):p,q:ui.cart[id]}}).filter(Boolean)}
+var _dpo=dpvObj;dpvObj=function(){const r=_dpo(),u=$('du');if(r.method=='tunai'&&u&&u.value.trim()){r.paid=num(u.value);r.kb=r.paid-r.h}return r};
+function dkem(){const e=$('dkem');if(!e)return;const r=dpvObj();e.innerHTML=r.paid!=null?(r.kb>=0?'Kembalian: <b>'+fmt(r.kb)+'</b>':'<span class="warn">Kurang '+fmt(-r.kb)+'</span>'):''}
+document.addEventListener('input',e=>{if(/^(dh|dn|du)$/.test(e.target.id)){dkem();dpv()}});
+var _dck=dCheck;dCheck=function(){if(!_dck())return false;const r=dpvObj();if(r.paid!=null&&r.paid<r.h){toast('Uang kurang '+fmt(r.h-r.paid));return false}return true};
+function editK(t){const s=S.sales.find(x=>x.t==t);if(!s)return;if(ui.edD)dSync();const cart={},cp={},miss=[];
+s.items.forEach(i=>{const p=S.products.find(x=>x.n==i.n);if(!p){miss.push(i.n);return}cart[p.id]=(cart[p.id]||0)+i.q;cp[p.id]={p:i.p,m:i.m,lt:i.t,lq:i.q}});
+if(miss.length){toast('Gagal, produk sudah dihapus: '+miss.join(', '));return}
+ui.eoK=null;if(!s.open){ui.eoK=JSON.parse(JSON.stringify(s));
+s.items.forEach(i=>{const p=S.products.find(x=>x.n==i.n);if(p&&!isV(p))p.s+=i.q});
+if(s.method=='kasbon'){const c=S.customers.find(x=>x.n==s.cust);if(c)c.d=Math.max(0,c.d-s.total)}s.open=1}
+const c=s.method=='kasbon'?S.customers.find(x=>x.n==s.cust):null;
+ui.cart=cart;ui.cp=cp;ui.method=s.method;ui.paid=s.method=='tunai'?String(s.paid):'';ui.rf=s.rf||'';ui.nt=s.method=='nontunai'?s.pm:'';ui.cust=c?c.id:'';
+ui.edK=t;ui.tab='kasir';save();render();scrollTo(0,0)}
+function editD(id){const r=S.dsales.find(x=>x.id==id);if(!r)return;if(ui.edD)dSync();ui.eoD=null;
+if(!r.open){ui.eoD=JSON.parse(JSON.stringify(r));if(r.method=='kasbon'){const c=S.customers.find(x=>x.n==r.cust);if(c)c.d=Math.max(0,c.d-r.h)}r.open=1}
+const c=r.method=='kasbon'?S.customers.find(x=>x.n==r.cust):null;
+ui.dm=r.method;ui.dnt=r.method=='nontunai'?r.pm:'';ui.dc=c?c.id:'';ui.edD=null;ui.tab='digital';save();render();scrollTo(0,0);
+const st=(i,v)=>{const e=$(i);if(e)e.value=v==null?'':v};
+st('dn',r.n);st('dt',r.tj);st('da',r.a);st('drf',r.rf);st('dh',r.nm);st('dm',r.m);st('dtk',r.tk);st('du',r.paid);ui.edD=id;dcalc();dpv();dkem()}
+function markEd(dg,id){const r=dg?S.dsales.find(x=>x.id==id):S.sales.find(x=>x.t==id);if(r){r.ed=Date.now();save()}}
+function saveEd(){if(ui.tab=='digital'){const id=ui.edD;if(dCheck()&&dFinish()){markEd(1,id);tab('laporan');toast('Perubahan transaksi disimpan')}}else{const id=ui.edK;if(kCheck()&&kFinish()){markEd(0,id);tab('laporan');toast('Perubahan transaksi disimpan')}}}
+function cancelEd(){if(ui.tab=='digital'){const o=ui.eoD;if(o){const i=S.dsales.findIndex(x=>x.id==o.id);if(i>=0)S.dsales[i]=o;else S.dsales.unshift(o);if(o.method=='kasbon'){const c=S.customers.find(x=>x.n==o.cust);if(c)c.d+=o.h}}ui.edD=null;ui.eoD=null}
+else{const o=ui.eoK;if(o){const i=S.sales.findIndex(x=>x.t==o.t);if(i>=0)S.sales[i]=o;else S.sales.unshift(o);o.items.forEach(it=>{const p=S.products.find(x=>x.n==it.n);if(p&&!isV(p))p.s-=it.q});if(o.method=='kasbon'){const c=S.customers.find(x=>x.n==o.cust);if(c)c.d+=o.total}}
+ui.cart={};ui.cp=null;ui.paid='';ui.rf='';ui.nt='';ui.edK=null;ui.eoK=null}
+save();tab('laporan');toast('Edit dibatalkan, transaksi kembali seperti semula')}
+function editBanner(){const dg=ui.tab=='digital';return `<div class="card" style="border-width:2px"><h3 style="color:var(--wr)">✏️ Edit transaksi ${dg?'digital':'kasir'}</h3><div class="mu" style="color:var(--tx)">Anda sedang mengedit transaksi yang sudah tercatat. Ubah data seperti biasa, lalu tekan Simpan perubahan. Laporan, stok barang dan kasbon ikut diperbarui. Tekan Batal edit untuk mengembalikan transaksi seperti semula.</div><div class="grid" style="margin-top:8px"><button onclick="saveEd()">Simpan perubahan</button><button class="d" onclick="cancelEd()">Batal edit</button></div></div>`}
+var _vw2=view;view=function(){const e=(ui.tab=='kasir'&&ui.eoK)||(ui.tab=='digital'&&ui.eoD);document.body.classList.toggle('edm',!!e);let h=_vw2();if(e)h=h.replace('Transaksi digital baru','Edit transaksi digital');return (e?editBanner():'')+h};
 /* ===== Login ===== */
 const AK='warung_auth',SK='warung_ses',LKK='warung_lk';
 const _P=[];for(let n=2;_P.length<64;n++){let p=1;for(let d=2;d*d<=n;d++)if(n%d==0){p=0;break}if(p)_P.push(n)}

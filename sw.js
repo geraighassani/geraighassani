@@ -1,5 +1,5 @@
 /* Service worker Gerai Ghassani Pekanbaru - offline-first, aman untuk subfolder GitHub Pages */
-const CACHE = 'gerai-ghassani-v4';
+const CACHE = 'gerai-ghassani-v6';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './sw.js', './README.md'];
 
 self.addEventListener('install', e => {
