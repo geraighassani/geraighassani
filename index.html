@@ -256,9 +256,9 @@ async function shareS(id){const r=S.dsales.find(x=>x.id==id);let c;try{c=strukJp
 try{const b=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.93));const f=new File([b],'struk-D'+String(r.id).slice(-6)+'.jpg',{type:'image/jpeg'});
 if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e&&e.name=='AbortError')return}
 showJpg(c,r)}
-function showJpg(c,r,tx){const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.85);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;overflow:auto';
+function showJpg(c,r,tx,fin){const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.85);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;overflow:auto';
 o.innerHTML='<div style="color:#fff;text-align:center;font-size:15px">Tekan lama gambar, lalu pilih <b>Simpan gambar</b> atau <b>Bagikan</b></div><img alt="Struk" style="max-width:92vw;max-height:68vh;object-fit:contain;border-radius:12px;background:#fff" src="'+c.toDataURL('image/jpeg',.93)+'"><div class="grid" style="width:min(92vw,420px)"><button id="ovc">Salin teks</button><button class="g" id="ovx">Tutup</button></div>';
-document.body.appendChild(o);$('ovx').onclick=()=>o.remove();$('ovc').onclick=async()=>{try{await navigator.clipboard.writeText(tx||strukText(r));toast('Teks struk disalin')}catch(e){toast('Gagal menyalin teks')}}}
+document.body.appendChild(o);$('ovx').onclick=()=>o.remove();if(fin){const b=document.createElement('button');b.className='w';b.style.cssText='width:min(92vw,420px)';b.textContent='Sudah terkirim, selesaikan transaksi';b.onclick=()=>{o.remove();fin()};o.appendChild(b)}$('ovc').onclick=async()=>{try{await navigator.clipboard.writeText(tx||strukText(r));toast('Teks struk disalin')}catch(e){toast('Gagal menyalin teks')}}}
 function dsave(){const n=$('dn').value.trim(),t=$('dt').value.trim(),a=$('da').value.trim(),rf=$('drf').value.trim(),nm=num($('dh').value),dm=ui.dm||'tunai';
 if(!n){toast('Isi nama produk digital');return}if(!t){toast('Isi nomor tujuan');return}if(!a){toast('Isi aplikasi mitra yang dipakai');return}if(!nm){toast('Isi harga jual');return}if(isTok(n)&&!tkOk()){tkWarn();return}
 const f=feeOf(n,nm),T=nm+f,m=isCash(n)?nm:num($('dm').value);
@@ -379,15 +379,15 @@ ${p=='custom'?`<div class="grid"><div><div class="mu">Dari</div><input type="dat
 ${p=='custom'?`<div class="mu" style="margin-top:6px">${R.l}</div>`:''}</div>
 <div class="card"><h3>Penjualan kasir</h3><div class="stat">${st('Penjualan',fmt(td.reduce((a,s)=>a+s.total,0)))}${st('Keuntungan',fmt(td.reduce((a,s)=>a+s.profit,0)))}${st('Transaksi',td.length)}${st('Tunai masuk',fmt(sm('tunai')))}${st('QRIS masuk',fmt(sm('qris')))}${st('Non tunai masuk',fmt(sm('nontunai')))}</div></div>
 <div class="card"><h3>Penjualan digital</h3><div class="stat">${st('Penjualan',fmt(dg.reduce((a,s)=>a+s.h,0)))}${st('Keuntungan',fmt(dg.reduce((a,s)=>a+s.h-s.m,0)))}${st('Transaksi',dg.length)}</div></div>
-<div class="card"><h3>Transaksi kasir (${td.length})</h3>${td.slice(0,30).map(s=>`<div class="row"><div>${new Date(s.t).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}<div class="mu">${s.items.map(i=>esc(i.n)+' ×'+i.q).join(', ')}</div><div class="mu">${esc(mLabel(s))}</div></div><div class="q"><b>${fmt(s.total)}</b><button class="g" onclick="openK(${s.t})">Struk</button><button class="d" onclick="delK(${s.t})">Hapus</button></div></div>`).join('')||'<div class="mu">Belum ada transaksi pada periode ini</div>'}${td.length>30?'<div class="mu">Menampilkan 30 transaksi terbaru dari '+td.length+'</div>':''}</div><div class="card"><h3>Transaksi digital (${dg.length})</h3>${dg.slice(0,30).map(x=>`<div class="row"><div>${new Date(x.t).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}<div class="mu">${esc(x.n)} · ${esc(x.tj)}</div><div class="mu">${esc(mLabel(x))}${x.a?' · '+esc(x.a):''}</div></div><div class="q"><b>${fmt(x.h)}</b><button class="g" onclick="openD(${x.id})">Struk</button><button class="d" onclick="delD(${x.id})">Hapus</button></div></div>`).join('')||'<div class="mu">Belum ada transaksi digital pada periode ini</div>'}${dg.length>30?'<div class="mu">Menampilkan 30 transaksi terbaru dari '+dg.length+'</div>':''}</div>`}
+<div class="card"><h3>Transaksi kasir (${td.length})</h3>${td.slice(0,30).map(s=>`<div class="row"><div>${new Date(s.t).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}<div class="mu">${s.items.map(i=>esc(i.n)+' ×'+i.q).join(', ')}</div><div class="mu">${s.open?'<b class="warn">Belum selesai</b> · ':''}${esc(mLabel(s))}</div></div><div class="q"><b>${fmt(s.total)}</b><button class="g" onclick="openK(${s.t})">Struk</button><button class="d" onclick="delK(${s.t})">Hapus</button></div></div>`).join('')||'<div class="mu">Belum ada transaksi pada periode ini</div>'}${td.length>30?'<div class="mu">Menampilkan 30 transaksi terbaru dari '+td.length+'</div>':''}</div><div class="card"><h3>Transaksi digital (${dg.length})</h3>${dg.slice(0,30).map(x=>`<div class="row"><div>${new Date(x.t).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}<div class="mu">${esc(x.n)} · ${esc(x.tj)}</div><div class="mu">${x.open?'<b class="warn">Belum selesai</b> · ':''}${esc(mLabel(x))}${x.a?' · '+esc(x.a):''}</div></div><div class="q"><b>${fmt(x.h)}</b><button class="g" onclick="openD(${x.id})">Struk</button><button class="d" onclick="delD(${x.id})">Hapus</button></div></div>`).join('')||'<div class="mu">Belum ada transaksi digital pada periode ini</div>'}${dg.length>30?'<div class="mu">Menampilkan 30 transaksi terbaru dari '+dg.length+'</div>':''}</div>`}
 
 function delK(t){const s=S.sales.find(x=>x.t==t);if(!s)return;if(!confirm('Hapus transaksi kasir ini dari laporan?\n\nStok barang dan kasbon dikembalikan seperti sebelum transaksi.'))return;
-s.items.forEach(i=>{const p=S.products.find(x=>x.n==i.n);if(p)p.s+=i.q});
-if(s.method=='kasbon'){const c=S.customers.find(x=>x.n==s.cust);if(c)c.d=Math.max(0,c.d-s.total)}
-S.sales=S.sales.filter(x=>x.t!=t);if(ui.sr==t)ui.sr=null;save();render();toast('Transaksi dihapus dari laporan')}
+if(!s.open)s.items.forEach(i=>{const p=S.products.find(x=>x.n==i.n);if(p)p.s+=i.q});
+if(!s.open&&s.method=='kasbon'){const c=S.customers.find(x=>x.n==s.cust);if(c)c.d=Math.max(0,c.d-s.total)}
+S.sales=S.sales.filter(x=>x.t!=t);if(ui.sr==t)ui.sr=null;if(ui.edK==t)ui.edK=null;save();render();toast('Transaksi dihapus dari laporan')}
 function delD(id){const r=S.dsales.find(x=>x.id==id);if(!r)return;if(!confirm('Hapus transaksi digital ini dari laporan?'+(r.method=='kasbon'?'\n\nKasbon pelanggan dikembalikan.':'')))return;
-if(r.method=='kasbon'){const c=S.customers.find(x=>x.n==r.cust);if(c)c.d=Math.max(0,c.d-r.h)}
-S.dsales=S.dsales.filter(x=>x.id!=id);if(ui.dr==id)ui.dr=null;save();render();toast('Transaksi dihapus dari laporan')}
+if(!r.open&&r.method=='kasbon'){const c=S.customers.find(x=>x.n==r.cust);if(c)c.d=Math.max(0,c.d-r.h)}
+S.dsales=S.dsales.filter(x=>x.id!=id);if(ui.dr==id)ui.dr=null;if(ui.edD==id)ui.edD=null;save();render();toast('Transaksi dihapus dari laporan')}
 function openK(t){ui.sr=t;ui.dr=null;render();scrollTo(0,0)}
 function openD(id){ui.dr=id;ui.sr=null;render();scrollTo(0,0)}
 function dskCard(){const r=ui.dr&&S.dsales.find(x=>x.id==ui.dr);if(!r)return'';return `<div class="card"><h3>Struk digital</h3><img class="slogo" src="${LOGO}" alt=""><pre class="struk">${esc(strukText(r))}</pre><div class="grid"><button onclick="shareS(${r.id})">Bagikan</button><button class="g" onclick="ui.dr=null;render()">Tutup</button></div></div>`}
@@ -463,7 +463,7 @@ function loc(c){const m={};S[c].forEach(x=>m[CO[c]+(c=='sales'?x.t:x.id)]=x);ret
 function syDiff(){const B=SY,body={};let n=0;
 for(const c in CO){const L=loc(c),b=B[c]||{},imm=c=='sales'||c=='dsales';
 for(const k in L){const x=L[k],o=b[k];
-if(imm){if(!o){body[c+'/'+k]=x;n++}}
+if(imm){if(o!==1&&o!==djb(cj(x))){body[c+'/'+k]=x;n++}}
 else if(!o||cj(o)!=cj(x)){const f=c=='products'?'s':'d';
 if(o&&cj(Object.assign({},o,{[f]:0}))==cj(Object.assign({},x,{[f]:0})))body[c+'/'+k+'/'+f]={'.sv':{increment:x[f]-o[f]}};else body[c+'/'+k]=x;n++}}
 for(const k in b)if(!(k in L)){body[c+'/'+k]=null;n++}}
@@ -472,7 +472,7 @@ if(djb(cj(S.th||null))!=B.t){body.th=S.th||null;n++}
 return n?body:null}
 async function syFlush(){if(!SYon()||!SY||!SY.on||SYbusy)return;const body=syDiff();if(!body)return;SYbusy=true;
 const snap={products:{},customers:{},sales:{},dsales:{},q:djb(S.qris||''),t:djb(cj(S.th||null)),on:1};
-for(const c in CO){const L=loc(c);for(const k in L)snap[c][k]=(c=='sales'||c=='dsales')?1:JSON.parse(JSON.stringify(L[k]))}
+for(const c in CO){const L=loc(c);for(const k in L)snap[c][k]=(c=='sales'||c=='dsales')?djb(cj(L[k])):JSON.parse(JSON.stringify(L[k]))}
 try{const r=await fetch(syUrl('/.json'),{method:'PATCH',body:JSON.stringify(body)});if(!r.ok)throw 0;SY=snap;syStore();syStat('ok')}
 catch(e){syStat('wait');SYbusy=false;clearTimeout(SYt);SYt=setTimeout(syFlush,10000);return}
 SYbusy=false;if(syDiff())syFlush()}
@@ -484,10 +484,9 @@ if(!B.on&&rn&&has&&!confirm('Di server sudah ada data. Pakai data server dan gan
 const adopt=!B.on&&rn>0,qp=!adopt&&djb(S.qris||'')!=B.q,tp=!adopt&&djb(cj(S.th||null))!=B.t;
 for(const c in CO){const L=loc(c),r=R[c]||{},b=B[c]||{},imm=c=='sales'||c=='dsales',out=[];
 new Set([...Object.keys(L),...Object.keys(r),...Object.keys(b)]).forEach(k=>{const lo=L[k],rm=r[k],bs=b[k];let v;
-if(adopt)v=rm;else if(imm){if(lo&&bs&&!rm)v=undefined;else if(!lo&&bs&&rm)v=undefined;else v=rm||lo}
-else{const pend=lo?(!bs||cj(lo)!=cj(bs)):!!bs;v=pend?lo:rm}
+if(adopt)v=rm;else{const pend=lo?(!bs||(imm?(bs!==1&&djb(cj(lo))!=bs):cj(lo)!=cj(bs))):!!bs;v=pend?lo:rm}
 if(v)out.push(v)});
-for(const k in r)N[c][k]=imm?1:JSON.parse(JSON.stringify(r[k]));
+for(const k in r)N[c][k]=imm?djb(cj(r[k])):JSON.parse(JSON.stringify(r[k]));
 out.sort(c=='sales'||c=='dsales'?(x,y)=>y.t-x.t:(x,y)=>x.id-y.id);S[c]=out}
 if(!qp){if(R.qris)S.qris=R.qris;else delete S.qris}
 if(!tp){if(R.th)S.th=R.th;else delete S.th}
@@ -535,6 +534,47 @@ var _lv=lapView;lapView=function(){return _lv()+syncCard()};
 var _tab=tab;tab=function(x){_tab(x)};
 render();
 bkPersist();ofUp();delete S.bk;syLoad();syConnect();window.addEventListener('online',()=>{ofUp();if(SYon()&&SYst!='ok')syConnect();syFlush()});
+/* ===== Transaksi terbuka: Hitung = rekap di laporan, Bagikan = selesai ===== */
+function kCheck(){const it=cartItems();if(!it.length){toast('Keranjang kosong');return false}const m=ui.method;
+if(m=='tunai'&&num(ui.paid)<total()){toast('Uang kurang');return false}
+if(m=='nontunai'&&!ui.nt){toast('Pilih e-wallet atau bank dulu');return false}
+if(m=='kasbon'&&!S.customers.find(c=>c.id==ui.cust)){toast('Pilih pelanggan dulu');return false}return true}
+function kSale(t){const it=cartItems(),tot=total(),m=ui.method,items=it.map(i=>({n:i.p.n,q:i.q,p:i.p.p,m:i.p.m,t:lineTotal(i.p,i.q)})),c=m=='kasbon'?S.customers.find(x=>x.id==ui.cust):null,pd=m=='tunai'?num(ui.paid):tot;
+return{t,items,total:tot,profit:items.reduce((a,i)=>a+i.t-i.m*i.q,0),method:m,pm:m=='qris'?'QRIS':m=='nontunai'?(ui.nt||''):'',rf:(ui.rf||'').trim(),cust:c?c.n:'',paid:pd,kb:pd-tot,open:1}}
+function kSync(){const i=ui.edK?S.sales.findIndex(x=>x.t==ui.edK):-1;if(ui.edK&&i<0){ui.edK=null;return}
+if(!cartItems().length){if(i>=0){S.sales.splice(i,1);save()}ui.edK=null;return}
+const n=kSale(i>=0?S.sales[i].t:Date.now());if(i>=0){if(cj(S.sales[i])==cj(n))return;S.sales[i]=n}else S.sales.unshift(n);ui.edK=n.t;save()}
+function kFinish(){kSync();const s=S.sales.find(x=>x.t==ui.edK);if(!s)return false;const m=ui.method,it=cartItems();
+it.forEach(i=>{if(!isV(i.p))i.p.s-=i.q});const c=m=='kasbon'?S.customers.find(x=>x.id==ui.cust):null;if(c)c.d+=s.total;
+delete s.open;ui.edK=null;ui.cart={};ui.paid='';ui.rf='';ui.nt='';save();render();
+toast(m=='tunai'?'Selesai. Kembalian '+fmt(s.paid-s.total):m=='kasbon'?'Dicatat sebagai kasbon':'Pembayaran '+(s.pm||'')+' dicatat');return true}
+function dCheck(){const v=id=>$(id)?$(id).value.trim():'',n=v('dn'),dm=ui.dm||'tunai';
+if(!n){toast('Isi nama produk digital');return false}if(!v('dt')){toast('Isi nomor tujuan');return false}if(!v('da')){toast('Isi aplikasi mitra yang dipakai');return false}if(!num(v('dh'))){toast('Isi harga jual');return false}
+if(isTok(n)&&!tkOk()){tkWarn();return false}if(dm=='nontunai'&&!ui.dnt){toast('Pilih e-wallet atau bank dulu');return false}
+if(dm=='kasbon'&&!S.customers.find(x=>x.id==ui.dc)){toast('Pilih pelanggan dulu');return false}return true}
+function dSync(){if(!$('dn'))return;const i=ui.edD?S.dsales.findIndex(x=>x.id==ui.edD):-1;if(ui.edD&&i<0){ui.edD=null;return}
+const r=dpvObj();if(r.n=='-'||!r.nm)return;r.id=r.t=i>=0?S.dsales[i].id:Date.now();delete r.dr;if(r.cust=='-')r.cust='';r.m=isCash(r.n)?r.nm:num($('dm')?$('dm').value:0);r.open=1;
+if(i>=0){if(cj(S.dsales[i])==cj(r))return;S.dsales[i]=r}else S.dsales.unshift(r);ui.edD=r.id;save()}
+function dFinish(){dSync();const r=S.dsales.find(x=>x.id==ui.edD);if(!r)return false;
+if(r.method=='kasbon'){const c=S.customers.find(x=>x.id==ui.dc);if(c)c.d+=r.h}
+delete r.open;ui.edD=null;save();render();toast('Transaksi digital berhasil dicatat');return true}
+function dsave(){if(dCheck())dFinish()}
+function hitung(){if(!cartItems().length){toast('Keranjang kosong');return}const tot=total(),k=num(ui.paid)-tot;kSync();
+toast((ui.method=='tunai'&&ui.paid?(k>=0?'Total '+fmt(tot)+'. Kembalian '+fmt(k):'Uang kurang '+fmt(-k)):'Total '+fmt(tot))+' · tercatat di laporan');kpv();const e=$('kpvc');if(e)e.scrollIntoView({behavior:'smooth',block:'center'})}
+function hitungD(){const r=dpvObj();if(r.n=='-'){toast('Isi nama produk digital');return}if(!r.nm){toast('Isi harga jual');return}if(isTok(r.n)&&!tkOk()){tkWarn();return}
+dSync();toast('Total '+fmt(r.h)+' (admin '+fmt(r.f)+') · tercatat di laporan');dpv();const e=$('dpvc');if(e)e.scrollIntoView({behavior:'smooth',block:'center'})}
+async function shareDraft(kind){const K=kind=='k';if(K?!kCheck():!dCheck())return;K?kSync():dSync();
+const s=K?S.sales.find(x=>x.t==ui.edK):S.dsales.find(x=>x.id==ui.edD);if(!s){toast('Gagal menyimpan transaksi');return}
+const fin=()=>K?kFinish():dFinish();let c;try{c=K?strukKJpg(s):strukJpg(s)}catch(e){toast('Gagal membuat gambar struk');return}
+const tx=K?strukKText(s):strukText(s);
+try{const b=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.93)),f=new File([b],'struk.jpg',{type:'image/jpeg'});
+if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});fin();return}}
+catch(e){if(e&&e.name=='AbortError'){toast('Belum dikirim, transaksi masih bisa diubah');return}}
+showJpg(c,s,tx,fin)}
+function kpvCard(){if(!cartItems().length)return'';return `<div class="card" id="kpvc"><h3>Struk (belum selesai)</h3><pre class="struk" id="kpv">${esc(kpvText())}</pre><button class="w" onclick="shareDraft('k')">Bagikan struk &amp; selesai</button><div class="mu" style="margin-top:6px">Hitung langsung mencatat transaksi di Laporan (Belum selesai). Transaksi selesai otomatis setelah struk terkirim. Jika struk ditutup (X), transaksi masih bisa diubah dan Laporan ikut berubah.</div></div>`}
+function dpvCard(){return `<div class="card" id="dpvc"><h3>Struk (belum selesai)</h3><pre class="struk" id="dpv">${esc(dpvText())}</pre><button class="w" onclick="shareDraft('d')">Bagikan struk &amp; selesai</button><div class="mu" style="margin-top:6px">Hitung langsung mencatat transaksi di Laporan (Belum selesai). Transaksi selesai otomatis setelah struk terkirim. Jika struk ditutup (X), transaksi masih bisa diubah dan Laporan ikut berubah.</div></div>`}
+var _rd=render;render=function(){if(ui.edK&&ui.tab=='kasir')kSync();if(ui.edD&&ui.tab=='digital')dSync();_rd()};
+['input','change'].forEach(ev=>document.addEventListener(ev,()=>setTimeout(()=>{if(ui.edK&&ui.tab=='kasir')kSync();if(ui.edD&&ui.tab=='digital')dSync()},0)));
 /* ===== Login ===== */
 const AK='warung_auth',SK='warung_ses',LKK='warung_lk';
 const _P=[];for(let n=2;_P.length<64;n++){let p=1;for(let d=2;d*d<=n;d++)if(n%d==0){p=0;break}if(p)_P.push(n)}
